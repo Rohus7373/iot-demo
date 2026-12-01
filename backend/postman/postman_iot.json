@@ -1,0 +1,65 @@
+
+{
+  "info": {
+    "name": "API Demo IoT",
+    "description": "Colección de endpoints para dispositivos IoT",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Obtener dispositivos",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/api/dispositivos"
+      }
+    },
+    {
+      "name": "Obtener dispositivo por ID",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:3000/api/dispositivos/1"
+      }
+    },
+    {
+      "name": "Crear dispositivo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo_dis\": \"LUZ-001\",\n  \"nombre_dis\": \"Luz Sala Principal\",\n  \"tipo_dis\": \"LUZ\",\n  \"unidad_dis\": null,\n  \"ubicacion_dis\": \"Oficina Central\"\n}"
+        },
+        "url": "http://localhost:3000/api/dispositivos"
+      }
+    },
+    {
+      "name": "Actualizar dispositivo",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre_dis\": \"Luz actualizada\",\n  \"activo_dis\": 1,\n  \"ubicacion_dis\": \"Oficina Central\"\n}"
+        },
+        "url": "http://localhost:3000/api/dispositivos/1"
+      }
+    },
+    {
+      "name": "Eliminar dispositivo",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:3000/api/dispositivos/1"
+      }
+    }
+  ]
+}
