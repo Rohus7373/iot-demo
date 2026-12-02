@@ -25,6 +25,10 @@ Rohus Suazo
 <br>
 -Diagrama ER
 <br>
+-Conexión del CRUD de dispositivos
+<br>
+-Qué hace cada operación del CRUD
+<br>
 -Conclusión
 <br>
 <br>
@@ -158,10 +162,21 @@ CREATE TABLE eventos (
 <img width="1449" height="418" alt="Captura de pantalla 2026-11-25 120146" src="https://github.com/user-attachments/assets/a20bb467-91cc-466f-9b25-8bcf2d2f7978" />
 <br>
 
+**Conexión del CRUD de dispositivos**
+<br>
+Para que el sistema funcione en orden, cada petición pasa por una cadena de responsables muy clara: primero entra por la puerta principal (app.js), luego el recepcionista la dirige al área indicada (routes/dispositivos.js), después el especialista prepara lo necesario (services/dispositivos.js) y finalmente busca la información en el archivo central (config/db.js y MySQL). Una vez que tiene los datos, el resultado hace exactamente el mismo camino de regreso hasta llegar a la pantalla del usuario listo y ordenado (en formato JSON).
+<br>
+
+**Qué hace cada operación del CRUD**
+<br>
+<table> <tr> <th>Operación</th> <th>Endpoint</th> <th>Método del service</th> <th>Consulta SQL</th> <th>Respuestas</th> </tr> <tr> <td valign="top">Listar todos</td> <td valign="top"><code>GET /api/dispositivos</code></td> <td valign="top"><code>obtenerDispositivos()</code></td> <td valign="top"><code>SELECT * FROM dispositivos</code></td> <td valign="top">200 con la lista de dispositivos. 500 si hay error.</td> </tr> <tr> <td valign="top">Obtener uno</td> <td valign="top"><code>GET /api/dispositivos/:id</code></td> <td valign="top"><code>obtenerDispositivoId(id)</code></td> <td valign="top"><code>SELECT * FROM dispositivos WHERE id_dispositivo = ?</code></td> <td valign="top">200 con el dispositivo. 404 con "Dispositivo no encontrado" si no existe. 500 si hay error.</td> </tr> <tr> <td valign="top">Crear</td> <td valign="top"><code>POST /api/dispositivos</code></td> <td valign="top"><code>insertarDispositivo(datos)</code></td> <td valign="top"><code>INSERT INTO dispositivos(codigo_dis,nombre_dis,tipo_dis,unidad_dis,ubicacion_dis) VALUES (?,?,?,?,?)</code></td> <td valign="top">201 con el <code>id</code> creado y "Dispositivo creado". 500 si hay error.</td> </tr> <tr> <td valign="top">Actualizar</td> <td valign="top"><code>PUT /api/dispositivos/:id</code></td> <td valign="top"><code>actualizarDispositivo(id, datos)</code></td> <td valign="top"><code>UPDATE dispositivos SET nombre_dis = ?, activo_dis = ?, ubicacion_dis = ? WHERE id_dispositivo = ?</code></td> <td valign="top">200 con "Dispositivo actualizado". 404 con "Dispositivo no encontrado" si no se modificó ninguna fila. 500 si hay error.</td> </tr> <tr> <td valign="top">Eliminar</td> <td valign="top"><code>DELETE /api/dispositivos/:id</code></td> <td valign="top"><code>eliminarDispositivo(id)</code></td> <td valign="top"><code>DELETE FROM dispositivos WHERE id_dispositivo = ?</code></td> <td valign="top">200 con "Dispositivo eliminado". 404 con "Dispositivo no encontrado" si no se eliminó ninguna fila. 500 si hay error.</td> </tr> </table>
+<br>
+
 **Conclusión**
 <br>
 Con lo visto hasta ahora, la base del proyecto queda definida: Socket.IO para la comunicación en tiempo real, Express y Node.js para el servidor, React con Vite para el panel de control, y Knex con MySQL para guardar los datos.<br>
 <br>
 La base de datos se diseñó a partir del ejemplo propuesto por el supervisor jefe, con tres tablas principales: dispositivos (catálogo con código, nombre, tipo, unidad y ubicación), estados (valor actual de cada dispositivo y si está conectado o desconectado) y eventos (historial de lecturas y acciones, con valor anterior y nuevo, origen y fecha). Para saber qué visitante realizó cada acción, la tabla de eventos incluye el campo id_sesion_eve, un texto que el backend genera como identificador aleatorio para cada visitante. Así no se necesita un sistema de login ni una tabla adicional de sesiones, lo que mantiene el diseño simple y adecuado para una demostración. Además, las relaciones usan ON DELETE CASCADE, de modo que al eliminar un dispositivo también se limpian sus estados y eventos asociados.<br>
 <br>
-Se utilizarán las siguientes bibliotecas para el entorno simulado; Chart.js, porque es sencilla, está muy documentada y alcanza para mostrar los datos en vivo, TanStack Table se puede sumar para la lista de dispositivos.
+Se utilizarán las siguientes bibliotecas para el entorno simulado; Chart.js, porque es sencilla, está muy documentada y alcanza para mostrar los datos en vivo, TanStack Table se puede sumar para la lista de dispositivos. También se han creado los endpoints y se ah definido para que se utiliza cada método/ruta .
+<br>
