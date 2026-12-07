@@ -27,7 +27,11 @@ Rohus Suazo
 <br>
 -Conexión del CRUD de dispositivos
 <br>
--Qué hace cada operación del CRUD
+-Qué hace cada operación del CRUD - Dispositivos
+<br>
+-Conexión del CRUD de estados
+<br>
+-Qué hace cada operación del CRUD - Estados
 <br>
 -Conclusión
 <br>
@@ -167,9 +171,62 @@ CREATE TABLE eventos (
 Para que el sistema funcione en orden, cada petición pasa por una cadena de responsables muy clara: primero entra por la puerta principal (app.js), luego el recepcionista la dirige al área indicada (routes/dispositivos.js), después el especialista prepara lo necesario (services/dispositivos.js) y finalmente busca la información en el archivo central (config/db.js y MySQL). Una vez que tiene los datos, el resultado hace exactamente el mismo camino de regreso hasta llegar a la pantalla del usuario listo y ordenado (en formato JSON).
 <br>
 
-**Qué hace cada operación del CRUD**
+**Qué hace cada operación del CRUD - Dispositivos**
 <br>
 <table> <tr> <th>Operación</th> <th>Endpoint</th> <th>Método del service</th> <th>Consulta SQL</th> <th>Respuestas</th> </tr> <tr> <td valign="top">Listar todos</td> <td valign="top"><code>GET /api/dispositivos</code></td> <td valign="top"><code>obtenerDispositivos()</code></td> <td valign="top"><code>SELECT * FROM dispositivos</code></td> <td valign="top">200 con la lista de dispositivos. 500 si hay error.</td> </tr> <tr> <td valign="top">Obtener uno</td> <td valign="top"><code>GET /api/dispositivos/:id</code></td> <td valign="top"><code>obtenerDispositivoId(id)</code></td> <td valign="top"><code>SELECT * FROM dispositivos WHERE id_dispositivo = ?</code></td> <td valign="top">200 con el dispositivo. 404 con "Dispositivo no encontrado" si no existe. 500 si hay error.</td> </tr> <tr> <td valign="top">Crear</td> <td valign="top"><code>POST /api/dispositivos</code></td> <td valign="top"><code>insertarDispositivo(datos)</code></td> <td valign="top"><code>INSERT INTO dispositivos(codigo_dis,nombre_dis,tipo_dis,unidad_dis,ubicacion_dis) VALUES (?,?,?,?,?)</code></td> <td valign="top">201 con el <code>id</code> creado y "Dispositivo creado". 500 si hay error.</td> </tr> <tr> <td valign="top">Actualizar</td> <td valign="top"><code>PUT /api/dispositivos/:id</code></td> <td valign="top"><code>actualizarDispositivo(id, datos)</code></td> <td valign="top"><code>UPDATE dispositivos SET nombre_dis = ?, activo_dis = ?, ubicacion_dis = ? WHERE id_dispositivo = ?</code></td> <td valign="top">200 con "Dispositivo actualizado". 404 con "Dispositivo no encontrado" si no se modificó ninguna fila. 500 si hay error.</td> </tr> <tr> <td valign="top">Eliminar</td> <td valign="top"><code>DELETE /api/dispositivos/:id</code></td> <td valign="top"><code>eliminarDispositivo(id)</code></td> <td valign="top"><code>DELETE FROM dispositivos WHERE id_dispositivo = ?</code></td> <td valign="top">200 con "Dispositivo eliminado". 404 con "Dispositivo no encontrado" si no se eliminó ninguna fila. 500 si hay error.</td> </tr> </table>
+<br>
+
+**Conexión del CRUD de estados**
+<br>
+Para que el sistema funcione en orden, cada petición pasa por una cadena de responsables muy clara: primero entra por la puerta principal (`app.js`), luego el recepcionista la dirige al área indicada (`routes/estados.js`), después el especialista prepara lo necesario (`services/estados.js`) y finalmente busca o guarda la información en el archivo central (`config/db.js` y MySQL). Una vez que tiene los datos, el resultado hace exactamente el mismo camino de regreso hasta llegar a la pantalla del usuario listo y ordenado (en formato JSON).
+<br>
+
+**Qué hace cada operación del CRUD - Estados**
+<br>
+<table>
+  <tr>
+    <th>Operación</th>
+    <th>Endpoint</th>
+    <th>Método del service</th>
+    <th>Consulta SQL</th>
+    <th>Respuestas</th>
+  </tr>
+  <tr>
+    <td valign="top">Listar todos</td>
+    <td valign="top"><code>GET /api/estados</code></td>
+    <td valign="top"><code>listarEstados()</code></td>
+    <td valign="top"><code>SELECT id_dispositivo, valor_est, conectado_est, actualizado_en_est FROM estados ORDER BY id_dispositivo</code></td>
+    <td valign="top">200 con la lista de estados. 500 si hay error.</td>
+  </tr>
+  <tr>
+    <td valign="top">Obtener uno</td>
+    <td valign="top"><code>GET /api/estados/:id</code></td>
+    <td valign="top"><code>obtenerEstadoPorId(id)</code></td>
+    <td valign="top"><code>SELECT id_dispositivo, valor_est, conectado_est, actualizado_en_est FROM estados WHERE id_dispositivo = ?</code></td>
+    <td valign="top">200 con el estado. 404 con "Estado no encontrado" si no existe. 500 si hay error.</td>
+  </tr>
+  <tr>
+    <td valign="top">Crear / Guardar</td>
+    <td valign="top"><code>POST /api/estados</code></td>
+    <td valign="top"><code>guardarEstado(id, valor, conectado)</code></td>
+    <td valign="top"><code>INSERT INTO estados (id_dispositivo, valor_est, conectado_est) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE valor_est = VALUES(valor_est), conectado_est = VALUES(conectado_est)</code></td>
+    <td valign="top">201 con el <code>id_dispositivo</code> y "Estado guardado". 400 si faltan datos obligatorios. 500 si hay error.</td>
+  </tr>
+  <tr>
+    <td valign="top">Actualizar</td>
+    <td valign="top"><code>PUT /api/estados/:id</code></td>
+    <td valign="top"><code>actualizarEstado(id, datos)</code></td>
+    <td valign="top"><code>UPDATE estados SET valor_est = COALESCE(?, valor_est), conectado_est = COALESCE(?, conectado_est) WHERE id_dispositivo = ?</code></td>
+    <td valign="top">200 con "Estado actualizado". 404 con "Estado no encontrado" si no se modificó ninguna fila. 500 si hay error.</td>
+  </tr>
+  <tr>
+    <td valign="top">Eliminar</td>
+    <td valign="top"><code>DELETE /api/estados/:id</code></td>
+    <td valign="top"><code>eliminarEstado(id)</code></td>
+    <td valign="top"><code>DELETE FROM estados WHERE id_dispositivo = ?</code></td>
+    <td valign="top">200 con "Estado eliminado". 404 con "Estado no encontrado" si no se eliminó ninguna fila. 500 si hay error.</td>
+  </tr>
+</table>
 <br>
 
 **Conclusión**
