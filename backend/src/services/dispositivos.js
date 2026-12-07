@@ -21,6 +21,10 @@ export default class disposivosService{
         const [insert] = await pool.query('INSERT INTO dispositivos(codigo_dis,nombre_dis,tipo_dis,unidad_dis,ubicacion_dis) VALUES (?,?,?,?,?)',
             [codigo_dis,nombre_dis,tipo_dis,unidad_dis,ubicacion_dis]
         );
+        const valorInicial = { LUZ: 'APAGADA', TEMPERATURA: '22', EMERGENCIA: 'NORMAL' }[tipo_dis]
+        await pool.query('INSERT INTO estados (id_dispositivo, valor_est, conectado_est) VALUES (?, ?, 1)',
+            [insert.insertId, valorInicial]
+        )
 
         return insert
     }

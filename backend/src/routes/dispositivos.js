@@ -78,7 +78,7 @@ router.delete('/:id', async (req,res) =>{
         res.json({
             mensaje: 'Dispositivo eliminado'
         })
-    }catch{
+    }catch(error){
           res.status(500).json({
             error:error.message
         })
