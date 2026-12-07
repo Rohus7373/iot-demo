@@ -178,7 +178,7 @@ Para que el sistema funcione en orden, cada petición pasa por una cadena de res
 
 **Conexión del CRUD de estados**
 <br>
-Para que el sistema funcione en orden, cada petición pasa por una cadena de responsables muy clara: primero entra por la puerta principal (`app.js`), luego el recepcionista la dirige al área indicada (`routes/estados.js`), después el especialista prepara lo necesario (`services/estados.js`) y finalmente busca o guarda la información en el archivo central (`config/db.js` y MySQL). Una vez que tiene los datos, el resultado hace exactamente el mismo camino de regreso hasta llegar a la pantalla del usuario listo y ordenado (en formato JSON).
+Para que el sistema funcione en orden, cada petición pasa por una cadena de responsables muy clara: primero entra por la puerta principal (`app.js`), luego el recepcionista la dirige al área indicada (`routes/panel.js`), después el especialista prepara lo necesario (`services/estados.js`) y finalmente busca o guarda la información en el archivo central (`config/db.js` y MySQL). Una vez que tiene los datos, el resultado hace exactamente el mismo camino de regreso hasta llegar a la pantalla del usuario listo y ordenado (en formato JSON).
 <br>
 
 **Qué hace cada operación del CRUD - Estados**
