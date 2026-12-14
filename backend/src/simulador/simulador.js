@@ -20,21 +20,8 @@ export function iniciarSimulador(io, intervaloMs = 5000) {
         const nueva = Math.min(TEMP_MAX, Math.max(TEMP_MIN, previo + variacion))
         const valor = Number(nueva.toFixed(1))
 
-        await estados.guardarEstado(sensor.id_dispositivo, String(valor))
-        await estados.registrarEvento({
-          id_dispositivo: sensor.id_dispositivo,
-          tipo: 'LECTURA_TEMP',
-          previo: sensor.valor_est,
-          nuevo: String(valor),
-          numero: valor,
-          origen: 'SIMULADOR',
-        })
-
-        io.emit('nuevaLectura', {
-          id_dispositivo: sensor.id_dispositivo,
-          valor,
-          fecha: new Date().toISOString(),
-        })
+        const lectura = await estados.registrarLectura(sensor, valor, 'SIMULADOR')
+        io.emit('nuevaLectura', lectura) 
       }
     } catch (error) {
       console.error('Error en el simulador:', error.message)

@@ -2,18 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
 import { API_URL, obtenerHistorial, obtenerPanel } from '../services/api.js'
 
-const MAX_PUNTOS = 20
+const MAX_PUNTOS = 20 
 
 export default function usePanel() {
   const [dispositivos, setDispositivos] = useState([])
-  const [historial, setHistorial] = useState({})
+  const [historial, setHistorial] = useState({}) 
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
   const [conectado, setConectado] = useState(false)
-  const socketRef = useRef(null)
+  const socketRef = useRef(null) 
 
   useEffect(() => {
-    let cancelado = false
+    let cancelado = false 
 
     async function cargarDatos() {
       try {

@@ -15,21 +15,21 @@ const formatearHora = (fecha) =>
 
 export default function GraficoTemperatura({ unidad = '°C', datos = [] }) {
   const data = {
-    labels: datos.map((p) => formatearHora(p.fecha)),
+    labels: datos.map((p) => formatearHora(p.fecha)), 
     datasets: [
       {
         label: `Temperatura (${unidad})`,
-        data: datos.map((p) => p.valor),
+        data: datos.map((p) => p.valor), 
         borderColor: 'rgb(75, 192, 192)',
         backgroundColor: 'rgba(75, 192, 192, 0.5)',
-        tension: 0.3,
+        tension: 0.3, 
       },
     ],
   }
 
   const options = {
     responsive: true,
-    animation: false,
+    animation: false, 
     scales: { y: { suggestedMin: 15, suggestedMax: 32 } },
   }
 
