@@ -5,6 +5,57 @@ I&T Investigación y Tecnología
 
 Rohus Suazo
 
+**Índice de entregas**
+<br>
+<table>
+  <tr>
+    <th>Entrega</th>
+    <th>Qué contiene</th>
+    <th>Dónde está</th>
+  </tr>
+  <tr>
+    <td valign="top">Documentación de abordaje</td>
+    <td valign="top">Este documento: repositorio, tecnologías, bibliotecas, CRUD y conclusión</td>
+    <td valign="top"><code>docs/README.md</code></td>
+  </tr>
+  <tr>
+    <td valign="top">Script MySQL</td>
+    <td valign="top">Creación de las tablas <code>dispositivos</code>, <code>estados</code> y <code>eventos</code></td>
+    <td valign="top"><code>backend/db_demoiot.sql</code></td>
+  </tr>
+  <tr>
+    <td valign="top">Datos de prueba</td>
+    <td valign="top">Dispositivos y estados iniciales para ver el panel funcionando</td>
+    <td valign="top"><code>backend/db_datos_prueba.sql</code></td>
+  </tr>
+  <tr>
+    <td valign="top">Diagrama ER</td>
+    <td valign="top">Relaciones entre las tres tablas</td>
+    <td valign="top">Sección Diagrama ER</td>
+  </tr>
+  <tr>
+    <td valign="top">API REST de dispositivos (CRUD)</td>
+    <td valign="top">Rutas, service y conexión a MySQL</td>
+    <td valign="top"><code>backend/src/routes/dispositivos.js</code> y <code>backend/src/services/dispositivos.js</code></td>
+  </tr>
+  <tr>
+    <td valign="top">Colección Postman</td>
+    <td valign="top">Pruebas de los endpoints</td>
+    <td valign="top"><code>backend/postman/postman_iot.json</code></td>
+  </tr>
+  <tr>
+    <td valign="top">Tiempo real</td>
+    <td valign="top">Socket.IO, simulador de lecturas, historial y endpoint para sensores reales</td>
+    <td valign="top"><code>backend/src/sockets/</code>, <code>backend/src/simulador/</code>, <code>backend/src/routes/panel.js</code>, <code>backend/src/routes/lecturas.js</code>, <code>backend/src/services/estados.js</code></td>
+  </tr>
+  <tr>
+    <td valign="top">Panel de control</td>
+    <td valign="top">Interfaz en React + Vite con tarjetas, gráfico (Chart.js) y control de luces</td>
+    <td valign="top"><code>frontend/src/</code></td>
+  </tr>
+</table>
+<br>
+
 **Contenido**
 <br>
 -Introducción
