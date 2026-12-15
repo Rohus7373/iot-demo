@@ -94,80 +94,48 @@ Para crear el script de la base de datos se diseño tomando referencia del ejemp
 <br>
 Además, se recomienda más adelante alterar las tablas con los atributos TIMESTAMP por DATETIME , para evitar un mal funcionamiento, ya que TIMESTAMP tiene un rango más limitado de fechas. También tener en cuenta que id_sesion_eve es un texto que se genera en la aplicación ósea el backend creara un identificador aleatorio
 <br>
-<table> <tr> <td>
+
+```sql
 CREATE DATABASE db_demoiot;
-<br>
 USE db_demoiot;
-<br>
-<br>
+
 CREATE TABLE dispositivos (
-    <br>
     id_dispositivo INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    <br>
     codigo_dis VARCHAR(30) NOT NULL UNIQUE,
-    <br>
     nombre_dis VARCHAR(100) NOT NULL,
-    <br>
     tipo_dis ENUM ('LUZ', 'TEMPERATURA', 'EMERGENCIA') NOT NULL,
-    <br>
     unidad_dis VARCHAR(20) DEFAULT NULL,
-    <br>
     ubicacion_dis VARCHAR(100) DEFAULT NULL,
-    <br>
     activo_dis TINYINT(1) NOT NULL DEFAULT 1,
-    <br>
     creado_en_dis TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-    <br>
 );
-<br>
-<br>
+
 CREATE TABLE estados (
-    <br>
     id_estado INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    <br>
     id_dispositivo INT NOT NULL UNIQUE,
-    <br>
     valor_est VARCHAR(50) NOT NULL,
-    <br>
     conectado_est TINYINT(1) NOT NULL DEFAULT 0,
-    <br>
     actualizado_en_est TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    <br>
     FOREIGN KEY (id_dispositivo) REFERENCES dispositivos (id_dispositivo)
     ON DELETE CASCADE
-    <br>
 );
-<br>
-<br>
+
 CREATE TABLE eventos (
-    <br>
     id_evento BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    <br>
     id_dispositivo INT NOT NULL,
-    <br>
     tipo_eve ENUM ('CONTROL_LUZ', 'LECTURA_TEMP', 'EMERGENCIA') NOT NULL,
-    <br>
     valor_previo_eve VARCHAR(50) DEFAULT NULL,
-    <br>
     valor_nuevo_eve VARCHAR(50) NOT NULL,
-    <br>
     valor_num_eve DECIMAL(6, 2) DEFAULT NULL,
-    <br>
     origen_eve VARCHAR(30) NOT NULL,
-    <br>
     id_sesion_eve VARCHAR(50) DEFAULT NULL,
-    <br>
     registrado_en_eve TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    <br>
     FOREIGN KEY (id_dispositivo) REFERENCES dispositivos (id_dispositivo)
     ON DELETE CASCADE,
-    <br>
     INDEX idx_eventos_dispositivo_fecha (id_dispositivo, registrado_en_eve),
-    <br>
     INDEX idx_eventos_sesion (id_sesion_eve)
-    <br>
 );
-</td> </tr> </table>
+```
 <br>
 
 **Diagrama ER**
