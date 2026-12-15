@@ -53,6 +53,16 @@ Rohus Suazo
     <td valign="top">Interfaz en React + Vite con tarjetas, gráfico (Chart.js) y control de luces</td>
     <td valign="top"><code>frontend/src/</code></td>
   </tr>
+  <tr>
+    <td valign="top">Video 1</td>
+    <td valign="top">Panel de control con datos en vivo actualizándose, el control de un dispositivo desde la UI, la lectura guardada en la BD</td>
+    <td valign="top"><a href="https://youtu.be/Zk6tCZwYFws">Video1(enlace)</td>
+  </tr>
+   <tr>
+    <td valign="top">Video 2</td>
+    <td valign="top">Recorre todos los módulos: desde la BD hasta la demo en vivo, explicando qué hace cada parte</td>
+    <td valign="top"><a href="https://youtu.be/DGwlk52kBcU">Video2(enlace)</td>
+  </tr>
 </table>
 <br>
 
