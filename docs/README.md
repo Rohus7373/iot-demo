@@ -36,7 +36,7 @@ Rohus Suazo
   <tr>
     <td valign="top">API REST(CRUD)</td>
     <td valign="top">Rutas, service y conexión a MySQL</td>
-    <td valign="top"><code>backend/src/routes/dispositivos.js</code> , <code>backend/src/routes/lectura.js</code> ,  <code>backend/src/routes/panel.js</code> , <code>backend/src/services/dispositivos.js</code> y <code>backend/src/services/estados.js</code></td>
+    <td valign="top"><code>backend/src/routes/dispositivos.js</code> , <code>backend/src/routes/lecturas.js</code> ,  <code>backend/src/routes/panel.js</code> , <code>backend/src/services/dispositivos.js</code> y <code>backend/src/services/estados.js</code></td>
   </tr>
   <tr>
     <td valign="top">Colección Postman</td>
