@@ -33,8 +33,17 @@ Rohus Suazo
 <br>
 -Qué hace cada operación del CRUD - Estados
 <br>
--Conclusión
+-Requisitos previos
 <br>
+-Instalación
+<br>
+-Variables de entorno
+<br>
+-Cómo levantar backend y frontend
+<br>
+-Problemas comunes
+<br>
+-Conclusión
 <br>
 
 **Introducción**
@@ -225,6 +234,324 @@ Para que el sistema funcione en orden, cada petición pasa por una cadena de res
     <td valign="top"><code>eliminarEstado(id)</code></td>
     <td valign="top"><code>DELETE FROM estados WHERE id_dispositivo = ?</code></td>
     <td valign="top">200 con "Estado eliminado". 404 con "Estado no encontrado" si no se eliminó ninguna fila. 500 si hay error.</td>
+  </tr>
+</table>
+<br>
+
+**Requisitos previos**
+<br>
+Para poder correr el proyecto se necesita tener instalado lo siguiente:
+<br>
+<br>
+-Git; para clonar el repositorio.
+<br>
+-Node.js 20.19 o superior (la versión LTS actual); para el backend y el frontend.
+<br>
+-MySQL 8.x; para la base de datos.
+<br>
+-Postman (opcional); para probar los endpoints.
+<br>
+
+**Instalación**
+<br>
+
+**1. Clonar el repositorio**
+<br>
+
+```bash
+git clone https://github.com/<usuario>/<repositorio>.git
+cd <repositorio>
+```
+
+<br>
+
+**2. Crear la base de datos**
+<br>
+Se ejecuta el script y luego los datos de prueba. Se puede hacer desde MySQL Workbench o phpMyAdmin:
+<br>
+
+```bash
+mysql -u root -p -h 127.0.0.1 -P 3307 < backend/db_demoiot.sql
+mysql -u root -p -h 127.0.0.1 -P 3307 < backend/db_datos_prueba.sql
+```
+
+<br>
+Contenido de <code>backend/db_datos_prueba.sql</code>:
+<br>
+
+```sql
+USE db_demoiot;
+
+INSERT IGNORE INTO dispositivos (codigo_dis, nombre_dis, tipo_dis, unidad_dis, ubicacion_dis) VALUES
+('LUZ-001',  'Luz Sala Principal',        'LUZ',         NULL, 'Sala'),
+('LUZ-002',  'Luz Dormitorio',            'LUZ',         NULL, 'Dormitorio'),
+('TEMP-001', 'Sensor Temperatura Sala',   'TEMPERATURA', '°C', 'Sala'),
+('TEMP-002', 'Sensor Temperatura Bodega', 'TEMPERATURA', '°C', 'Bodega'),
+('EMG-001',  'Botón de Emergencia',       'EMERGENCIA',  NULL, 'Entrada');
+
+INSERT IGNORE INTO estados (id_dispositivo, valor_est, conectado_est)
+SELECT id_dispositivo,
+       CASE tipo_dis WHEN 'LUZ' THEN 'APAGADA' WHEN 'TEMPERATURA' THEN '22' ELSE 'NORMAL' END,
+       1
+FROM dispositivos;
+```
+
+<br>
+
+**3. Instalar el backend**
+<br>
+
+```bash
+cd backend
+npm install
+```
+
+<br>
+Luego se crea el archivo <code>.env</code> a partir del ejemplo (ver la sección Variables de entorno):
+<br>
+
+```bash
+# Windows
+copy .env.example .env
+# macOS / Linux
+cp .env.example .env
+```
+
+<br>
+
+**4. Instalar el frontend**
+<br>
+
+```bash
+cd ../frontend
+npm install
+```
+
+<br>
+También se crea su <code>.env</code> con la dirección del backend (ver la sección siguiente).
+<br>
+
+**Variables de entorno**
+<br>
+Los archivos <code>.env</code> contienen datos propios de cada computador (contraseñas, puertos, claves), por eso no se suben a GitHub. Se sube un <code>.env.example</code> con valores de ejemplo y cada colaborador crea su <code>.env</code> a partir de él.
+<br>
+<br>
+Hay que revisar que el <code>.gitignore</code> de <code>backend/</code> y de <code>frontend/</code> incluya estas líneas:
+<br>
+
+```
+node_modules
+.env
+```
+
+<br>
+
+**Backend (backend/.env)**
+<br>
+<table>
+  <tr>
+    <th>Variable</th>
+    <th>Ejemplo</th>
+    <th>Descripción</th>
+  </tr>
+  <tr>
+    <td valign="top"><code>PORT</code></td>
+    <td valign="top"><code>3000</code></td>
+    <td valign="top">Puerto del servidor. Es opcional: si no existe, usa 3000.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>DB_HOST</code></td>
+    <td valign="top"><code>localhost</code></td>
+    <td valign="top">Dirección del servidor MySQL.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>DB_PORT</code></td>
+    <td valign="top"><code>3306</code></td>
+    <td valign="top">Puerto de MySQL.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>DB_USER</code></td>
+    <td valign="top"><code>root</code></td>
+    <td valign="top">Usuario de MySQL.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>DB_PASSWORD</code></td>
+    <td valign="top">(vacío)</td>
+    <td valign="top">Contraseña de MySQL.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>DB_NAME</code></td>
+    <td valign="top"><code>db_demoiot</code></td>
+    <td valign="top">Nombre de la base de datos.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>USAR_SIMULADOR</code></td>
+    <td valign="top"><code>true</code></td>
+    <td valign="top"><code>true</code> genera lecturas de temperatura simuladas cada 5 segundos. <code>false</code> espera datos de sensores reales.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>API_KEY_DISPOSITIVOS</code></td>
+    <td valign="top"><code>cambia-esta-clave</code></td>
+    <td valign="top">Clave que deben enviar los sensores reales en el header <code>x-api-key</code> al hacer <code>POST /api/lecturas</code>.</td>
+  </tr>
+</table>
+<br>
+Contenido de <code>backend/.env.example</code>:
+<br>
+
+```
+PORT=3000
+DB_HOST=localhost
+DB_PORT=3307
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=db_demoiot
+USAR_SIMULADOR=true
+API_KEY_DISPOSITIVOS=cambia-esta-clave
+```
+
+<br>
+
+**Frontend (frontend/.env)**
+<br>
+<table>
+  <tr>
+    <th>Variable</th>
+    <th>Ejemplo</th>
+    <th>Descripción</th>
+  </tr>
+  <tr>
+    <td valign="top"><code>VITE_API_URL</code></td>
+    <td valign="top"><code>http://localhost:3000</code></td>
+    <td valign="top">Dirección del backend (API y Socket.IO).</td>
+  </tr>
+</table>
+<br>
+Contenido de <code>frontend/.env.example</code>:
+<br>
+
+```
+VITE_API_URL=http://localhost:3000
+```
+
+<br>
+
+**Cómo levantar backend y frontend**
+<br>
+Se necesitan dos terminales abiertas a la vez. Primero el backend, luego el frontend.
+<br>
+
+**Terminal 1: backend**
+<br>
+
+```bash
+cd backend
+npm run dev
+```
+
+<br>
+Debe aparecer <code>Servidor corriendo en el puerto 3000</code>.
+<br>
+
+**Terminal 2: frontend**
+<br>
+
+```bash
+cd frontend
+npm run dev
+```
+
+<br>
+Vite muestra la dirección, normalmente <code>http://localhost:5173</code>.
+<br>
+
+**Cómo comprobar que todo funciona**
+<br>
+-<code>http://localhost:3000</code> muestra el texto "API Demo IoT funcionando".
+<br>
+-<code>http://localhost:3000/api/panel</code> devuelve la lista de dispositivos en JSON.
+<br>
+-<code>http://localhost:5173</code> muestra el panel con la etiqueta verde "En vivo" y el gráfico se mueve cada 5 segundos.
+<br>
+
+**Scripts disponibles**
+<br>
+<table>
+  <tr>
+    <th>Carpeta</th>
+    <th>Comando</th>
+    <th>Qué hace</th>
+  </tr>
+  <tr>
+    <td valign="top"><code>backend</code></td>
+    <td valign="top"><code>npm run dev</code></td>
+    <td valign="top">Inicia el servidor y lo reinicia al guardar cambios.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>backend</code></td>
+    <td valign="top"><code>npm start</code></td>
+    <td valign="top">Inicia el servidor sin reinicio automático.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>frontend</code></td>
+    <td valign="top"><code>npm run dev</code></td>
+    <td valign="top">Inicia el panel en modo desarrollo.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>frontend</code></td>
+    <td valign="top"><code>npm run build</code></td>
+    <td valign="top">Genera la versión de producción en <code>dist/</code>.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>frontend</code></td>
+    <td valign="top"><code>npm run preview</code></td>
+    <td valign="top">Muestra la versión generada por <code>build</code>.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>frontend</code></td>
+    <td valign="top"><code>npm run lint</code></td>
+    <td valign="top">Revisa el código con oxlint.</td>
+  </tr>
+</table>
+<br>
+
+**Problemas comunes**
+<br>
+<table>
+  <tr>
+    <th>Síntoma</th>
+    <th>Causa probable</th>
+    <th>Solución</th>
+  </tr>
+  <tr>
+    <td valign="top">Vite dice que <code>chart.js</code> o <code>react-chartjs-2</code> no se pueden resolver.</td>
+    <td valign="top">Faltan dependencias en el frontend.</td>
+    <td valign="top"><code>npm install</code> dentro de <code>frontend</code>. Si siguen faltando: <code>npm install chart.js react-chartjs-2</code> y subir el <code>package.json</code> actualizado.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>npm install</code> falla con <code>ERESOLVE</code>.</td>
+    <td valign="top">Conflicto de versiones con React 19.</td>
+    <td valign="top">Repetir con <code>--legacy-peer-deps</code>.</td>
+  </tr>
+  <tr>
+    <td valign="top">El panel dice "No se pudo conectar con la API".</td>
+    <td valign="top">Backend apagado o <code>VITE_API_URL</code> incorrecta.</td>
+    <td valign="top">Levantar el backend. Si se cambió el <code>.env</code> del frontend, reiniciar Vite.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>ECONNREFUSED</code> o <code>ER_ACCESS_DENIED</code> en el backend.</td>
+    <td valign="top">MySQL apagado, o puerto, usuario o contraseña incorrectos.</td>
+    <td valign="top">Revisar <code>DB_PORT</code>, <code>DB_USER</code> y <code>DB_PASSWORD</code> en <code>backend/.env</code>.</td>
+  </tr>
+  <tr>
+    <td valign="top">El panel carga pero sin dispositivos.</td>
+    <td valign="top">Falta ejecutar los datos de prueba.</td>
+    <td valign="top">Ejecutar <code>backend/db_datos_prueba.sql</code>.</td>
+  </tr>
+  <tr>
+    <td valign="top">El gráfico no se mueve.</td>
+    <td valign="top">Simulador apagado o <code>.env</code> sin recargar.</td>
+    <td valign="top">Poner <code>USAR_SIMULADOR=true</code> y reiniciar el backend (<code>node --watch</code> no recarga el <code>.env</code> solo).</td>
   </tr>
 </table>
 <br>
