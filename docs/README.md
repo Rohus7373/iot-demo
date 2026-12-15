@@ -493,47 +493,6 @@ Vite muestra la dirección, normalmente <code>http://localhost:5173</code>.
 -<code>http://localhost:5173</code> muestra el panel con la etiqueta verde "En vivo" y el gráfico se mueve cada 5 segundos.
 <br>
 
-**Scripts disponibles**
-<br>
-<table>
-  <tr>
-    <th>Carpeta</th>
-    <th>Comando</th>
-    <th>Qué hace</th>
-  </tr>
-  <tr>
-    <td valign="top"><code>backend</code></td>
-    <td valign="top"><code>npm run dev</code></td>
-    <td valign="top">Inicia el servidor y lo reinicia al guardar cambios.</td>
-  </tr>
-  <tr>
-    <td valign="top"><code>backend</code></td>
-    <td valign="top"><code>npm start</code></td>
-    <td valign="top">Inicia el servidor sin reinicio automático.</td>
-  </tr>
-  <tr>
-    <td valign="top"><code>frontend</code></td>
-    <td valign="top"><code>npm run dev</code></td>
-    <td valign="top">Inicia el panel en modo desarrollo.</td>
-  </tr>
-  <tr>
-    <td valign="top"><code>frontend</code></td>
-    <td valign="top"><code>npm run build</code></td>
-    <td valign="top">Genera la versión de producción en <code>dist/</code>.</td>
-  </tr>
-  <tr>
-    <td valign="top"><code>frontend</code></td>
-    <td valign="top"><code>npm run preview</code></td>
-    <td valign="top">Muestra la versión generada por <code>build</code>.</td>
-  </tr>
-  <tr>
-    <td valign="top"><code>frontend</code></td>
-    <td valign="top"><code>npm run lint</code></td>
-    <td valign="top">Revisa el código con oxlint.</td>
-  </tr>
-</table>
-<br>
-
 **Problemas comunes**
 <br>
 <table>
