@@ -550,6 +550,7 @@ Vite muestra la dirección, normalmente <code>http://localhost:5173</code>.
 <br>
 Socket.io incluye por defecto un sistema de reconexión automático, en el cual si se pierde la conexión con el servidor aumenta el tiempo de forma gradual con una leve variación para no saturar el servidor(500/1500ms,1000/3000ms,etc), un ejemplo de esto sería encontrarse en el apartado del panel de control de las luces y justo se corta el wifi por unos segundos, entonces socket.io lo que hace en vez de dejar la pagina pegada , se da cuenta que se perdió la conexión y empieza a tocar la puerta del servidor cada cierto tiempo y explicando anteriormente con variación de forma gradual el tiempo , hasta que vuelva el internet y se conecte solo de nueve.
 <br>
+<br>
 "Lo único que no hace es reconectarse solo si se desconecta de forma intencional desde el código o cuando el servidor rechaza o cierra la conexión"
 <br>
 
