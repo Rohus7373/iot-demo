@@ -20,8 +20,8 @@ SELECT id_dispositivo,
        1
 FROM dispositivos;
 
-INSERT IGNORE INTO reglas (nombre_reg, tipo_dis_reg, tipo_condicion_reg, umbral_reg, accion_reg) VALUES
-('Temperatura alta','TEMPERATURA','MAYOR_QUE',30,'ALERTA'),
-('Temperatura baja','TEMPERATURA','MENOR_QUE',18,'ALERTA'),
-('Humedad alta','HUMEDAD','MAYOR_QUE',80,'ALERTA'),
-('Humedad baja','HUMEDAD','MENOR_QUE',20,'ALERTA');
+INSERT IGNORE INTO reglas (nombre_reg, tipo_condicion_reg, umbral_reg, accion_reg) VALUES
+('Temperatura alta','MAYOR_QUE',30,'ALERTA'),
+('Temperatura baja','MENOR_QUE',18,'ALERTA'),
+('Humedad alta','MAYOR_QUE',80,'ALERTA'),
+('Humedad baja','MENOR_QUE',20,'ALERTA');
