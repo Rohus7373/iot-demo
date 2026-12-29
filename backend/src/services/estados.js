@@ -1,5 +1,10 @@
 import pool from '../config/db.js'
 
+const TIPO_EVENTO = {
+  TEMPERATURA: 'LECTURA_TEMP',
+  HUMEDAD: 'LECTURA_HUM',
+}
+
 const BASE = "SELECT d.id_dispositivo, d.codigo_dis, d.nombre_dis, d.tipo_dis, d.unidad_dis,d.ubicacion_dis, d.activo_dis, e.valor_est, e.conectado_est, e.actualizado_en_est FROM dispositivos d LEFT JOIN estados e ON e.id_dispositivo = d.id_dispositivo"
 
 export default class EstadosService {
@@ -23,14 +28,13 @@ export default class EstadosService {
   }
 
   obtenerSensoresActivos() {
-    return this.listar("WHERE d.tipo_dis = 'TEMPERATURA' AND d.activo_dis = 1")
+    return this.listar("WHERE d.tipo_dis IN ('TEMPERATURA', 'HUMEDAD') AND d.activo_dis = 1")
   }
 
-  async obtenerHistorialTemperatura(id, limite = 20) {
-    const [filas] = await pool.query("SELECT valor_num_eve AS valor, registrado_en_eve AS fecha FROM eventos WHERE id_dispositivo = ? AND tipo_eve = 'LECTURA_TEMP' ORDER BY id_evento DESC LIMIT ?",
+  async obtenerHistorial(id, limite = 20) {
+    const [filas] = await pool.query("SELECT valor_num_eve AS valor, registrado_en_eve AS fecha FROM eventos WHERE id_dispositivo = ? AND tipo_eve IN ('LECTURA_TEMP', 'LECTURA_HUM') ORDER BY id_evento DESC LIMIT ?",
       [id, limite]
     )
-
     return filas.reverse().map((f) => ({ fecha: f.fecha, valor: Number(f.valor) }))
   }
 
@@ -50,7 +54,7 @@ export default class EstadosService {
     await this.guardarEstado(sensor.id_dispositivo, String(valor))
     await this.registrarEvento({
       id_dispositivo: sensor.id_dispositivo,
-      tipo: 'LECTURA_TEMP',
+      tipo: TIPO_EVENTO[sensor.tipo_dis],
       previo: sensor.valor_est,
       nuevo: String(valor),
       numero: valor,

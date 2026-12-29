@@ -1,22 +1,31 @@
 import { Badge, Card, Grid, Metric, Text } from './ui.jsx'
-import GraficoTemperatura from './GraficoTemperatura.jsx'
+import GraficoLectura from './GraficoLectura.jsx'
 import usePanel from '../hooks/usePanel.js'
 
+const CONFIG_SENSOR = {
+  TEMPERATURA: { etiqueta: 'Temperatura', unidad: '°C', color: 'rgb(75, 192, 192)', min: 15, max: 32 },
+  HUMEDAD: { etiqueta: 'Humedad', unidad: '%', color: 'rgb(59, 130, 246)', min: 0, max: 100 },
+}
+
+function promediar(sensores) {
+  const valores = sensores.map((s) => parseFloat(s.valor_est)).filter((n) => !Number.isNaN(n))
+  if (!valores.length) return '—'
+  return (valores.reduce((a, b) => a + b, 0) / valores.length).toFixed(1)
+}
+
 export default function PanelControl() {
-  const { dispositivos, historial, cargando, error, conectado, controlarLuz } = usePanel()
+  const { dispositivos, historial, cargando, error, conectado, controlarLuz, alertas, cerrarAlerta } = usePanel()
 
   if (cargando) return <p className="text-gray-500">Cargando panel...</p>
   if (error) return <p className="text-red-600">{error}</p>
 
   const luces = dispositivos.filter((d) => d.tipo_dis === 'LUZ')
-  const sensores = dispositivos.filter((d) => d.tipo_dis === 'TEMPERATURA')
+  const temperaturas = dispositivos.filter((d) => d.tipo_dis === 'TEMPERATURA')
+  const humedades = dispositivos.filter((d) => d.tipo_dis === 'HUMEDAD')
   const emergencias = dispositivos.filter((d) => d.tipo_dis === 'EMERGENCIA')
+  const sensores = [...temperaturas, ...humedades]
 
   const lucesEncendidas = luces.filter((l) => l.valor_est === 'ENCENDIDA').length
-  const temperaturas = sensores.map((s) => parseFloat(s.valor_est)).filter((n) => !Number.isNaN(n))
-  const promedio = temperaturas.length
-    ? (temperaturas.reduce((a, b) => a + b, 0) / temperaturas.length).toFixed(1)
-    : '—'
 
   return (
     <div className="space-y-6">
@@ -25,7 +34,25 @@ export default function PanelControl() {
         <Badge color={conectado ? 'green' : 'red'}>{conectado ? 'En vivo' : 'Sin conexión'}</Badge>
       </div>
 
-      <Grid>
+      {alertas.length > 0 && (
+        <div className="space-y-2">
+          {alertas.map((a) => (
+            <div
+              key={a.id}
+              className="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              <span>
+                <strong>Alerta:</strong> {a.mensaje}
+              </span>
+              <button type="button" onClick={() => cerrarAlerta(a.id)} className="font-medium hover:underline">
+                Cerrar
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <Text>Total dispositivos</Text>
           <Metric>{dispositivos.length}</Metric>
@@ -38,9 +65,13 @@ export default function PanelControl() {
         </Card>
         <Card>
           <Text>Temperatura promedio</Text>
-          <Metric>{promedio} °C</Metric>
+          <Metric>{promediar(temperaturas)} °C</Metric>
         </Card>
-      </Grid>
+        <Card>
+          <Text>Humedad promedio</Text>
+          <Metric>{promediar(humedades)} %</Metric>
+        </Card>
+      </div>
 
       <Grid>
         {luces.map((luz) => {
@@ -76,17 +107,28 @@ export default function PanelControl() {
       </Grid>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {sensores.map((s) => (
-          <Card key={s.id_dispositivo}>
-            <Text>{s.nombre_dis}</Text>
-            <Metric>
-              {s.valor_est} {s.unidad_dis ?? '°C'}
-            </Metric>
-            <div className="mt-4">
-              <GraficoTemperatura unidad={s.unidad_dis ?? '°C'} datos={historial[s.id_dispositivo]} />
-            </div>
-          </Card>
-        ))}
+        {sensores.map((s) => {
+          const config = CONFIG_SENSOR[s.tipo_dis]
+          const unidad = s.unidad_dis ?? config.unidad
+          return (
+            <Card key={s.id_dispositivo}>
+              <Text>{s.nombre_dis}</Text>
+              <Metric>
+                {s.valor_est} {unidad}
+              </Metric>
+              <div className="mt-4">
+                <GraficoLectura
+                  etiqueta={config.etiqueta}
+                  unidad={unidad}
+                  color={config.color}
+                  min={config.min}
+                  max={config.max}
+                  datos={historial[s.id_dispositivo]}
+                />
+              </div>
+            </Card>
+          )
+        })}
       </div>
     </div>
   )

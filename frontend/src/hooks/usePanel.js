@@ -3,10 +3,13 @@ import { io } from 'socket.io-client'
 import { API_URL, obtenerHistorial, obtenerPanel } from '../services/api.js'
 
 const MAX_PUNTOS = 20 
+const MAX_ALERTAS = 5 
+const TIPOS_SENSOR = ['TEMPERATURA', 'HUMEDAD']
 
 export default function usePanel() {
   const [dispositivos, setDispositivos] = useState([])
-  const [historial, setHistorial] = useState({}) 
+  const [historial, setHistorial] = useState({})
+  const [alertas, setAlertas] = useState([])
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState(null)
   const [conectado, setConectado] = useState(false)
@@ -18,7 +21,7 @@ export default function usePanel() {
     async function cargarDatos() {
       try {
         const lista = await obtenerPanel()
-        const sensores = lista.filter((d) => d.tipo_dis === 'TEMPERATURA')
+        const sensores = lista.filter((d) => TIPOS_SENSOR.includes(d.tipo_dis))
         const series = await Promise.all(sensores.map((s) => obtenerHistorial(s.id_dispositivo)))
         if (cancelado) return
 
@@ -57,6 +60,11 @@ export default function usePanel() {
       actualizarValor(id_dispositivo, valor_est)
     })
 
+    socket.on('alerta', (alerta) => {
+      const id = `${Date.now()}-${Math.random()}`
+      setAlertas((prev) => [{ ...alerta, id }, ...prev].slice(0, MAX_ALERTAS))
+    })
+
     return () => {
       cancelado = true
       socket.disconnect()
@@ -67,5 +75,9 @@ export default function usePanel() {
     socketRef.current?.emit('controlLuz', { id_dispositivo, encendida })
   }, [])
 
-  return { dispositivos, historial, cargando, error, conectado, controlarLuz }
+  const cerrarAlerta = useCallback((id) => {
+    setAlertas((prev) => prev.filter((a) => a.id !== id))
+  }, [])
+
+  return { dispositivos, historial, cargando, error, conectado, controlarLuz, alertas, cerrarAlerta }
 }

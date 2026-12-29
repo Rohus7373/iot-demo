@@ -14,7 +14,7 @@ router.get('/', async (req, res) => {
 
 router.get('/:id/historial', async (req, res) => {
   try {
-    res.json(await estados.obtenerHistorialTemperatura(req.params.id))
+    res.json(await estados.obtenerHistorial(req.params.id))
   } catch (error) {
     res.status(500).json({ error: error.message })
   }
