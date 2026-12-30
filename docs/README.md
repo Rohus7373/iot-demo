@@ -20,7 +20,7 @@ Rohus Suazo
   </tr>
   <tr>
     <td valign="top">Script MySQL</td>
-    <td valign="top">Creación de las tablas <code>dispositivos</code>, <code>estados</code> y <code>eventos</code></td>
+    <td valign="top">Creación de las tablas <code>dispositivos</code>, <code>estados</code> , <code>eventos</code> y <code>reglas</code> </td>
     <td valign="top"><code>backend/db_demoiot.sql</code></td>
   </tr>
   <tr>
@@ -62,6 +62,12 @@ Rohus Suazo
     <td valign="top">Video 2</td>
     <td valign="top">Recorre todos los módulos: desde la BD hasta la demo en vivo, explicando qué hace cada parte</td>
     <td valign="top"><a href="https://youtu.be/DGwlk52kBcU">Video2(enlace)</td>
+  </tr>
+  <tr>
+    <td valign="top">Motor de Reglas</td>
+    <td valign="top">ReglasEvaluación automática de umbrales sobre lecturas (ej. MAYOR_QUE, MENOR_QUE) para disparar alertas</td>
+    <td valign="top">reglas en MySQL + lógica de evaluación en <code>backend/src/</code>
+    </td>
   </tr>
 </table>
 <br>
@@ -105,6 +111,10 @@ Rohus Suazo
 -Problemas comunes
 <br>
 -Manejo de reconexión
+<br>
+-Motor de Reglas
+<br>
+-Cómo funciona el flujo
 <br>
 -Conclusión
 <br>
@@ -166,7 +176,7 @@ CREATE TABLE dispositivos (
     id_dispositivo INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     codigo_dis VARCHAR(30) NOT NULL UNIQUE,
     nombre_dis VARCHAR(100) NOT NULL,
-    tipo_dis ENUM ('LUZ', 'TEMPERATURA', 'EMERGENCIA') NOT NULL,
+    tipo_dis ENUM ('LUZ', 'TEMPERATURA', 'EMERGENCIA', 'HUMEDAD') NOT NULL,
     unidad_dis VARCHAR(20) DEFAULT NULL,
     ubicacion_dis VARCHAR(100) DEFAULT NULL,
     activo_dis TINYINT(1) NOT NULL DEFAULT 1,
@@ -186,7 +196,7 @@ CREATE TABLE estados (
 CREATE TABLE eventos (
     id_evento BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
     id_dispositivo INT NOT NULL,
-    tipo_eve ENUM ('CONTROL_LUZ', 'LECTURA_TEMP', 'EMERGENCIA') NOT NULL,
+    tipo_eve ENUM ('CONTROL_LUZ', 'LECTURA_TEMP', 'EMERGENCIA', 'LECTURA_HUM') NOT NULL,
     valor_previo_eve VARCHAR(50) DEFAULT NULL,
     valor_nuevo_eve VARCHAR(50) NOT NULL,
     valor_num_eve DECIMAL(6, 2) DEFAULT NULL,
@@ -198,12 +208,21 @@ CREATE TABLE eventos (
     INDEX idx_eventos_dispositivo_fecha (id_dispositivo, registrado_en_eve),
     INDEX idx_eventos_sesion (id_sesion_eve)
 );
+
+CREATE TABLE reglas (
+    id_regla INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nombre_reg VARCHAR(50) NOT NULL,
+    tipo_condicion_reg ENUM ('MAYOR_QUE', 'MENOR_QUE') NOT NULL,
+    umbral_reg DECIMAL(6,2) NOT NULL,
+    accion_reg VARCHAR(30) NOT NULL DEFAULT 'ALERTA',
+    activa_reg TINYINT(1) NOT NULL DEFAULT 1
+);
 ```
 <br>
 
 **Diagrama ER**
 <br>
-<img width="1449" height="418" alt="Captura de pantalla 2026-11-25 120146" src="https://github.com/user-attachments/assets/a20bb467-91cc-466f-9b25-8bcf2d2f7978" />
+<img width="1650" height="561" alt="image" src="https://github.com/user-attachments/assets/8d237ea3-641f-4bcf-b3bf-9c480830c734" />
 <br>
 
 **Conexión del CRUD de dispositivos**
@@ -314,17 +333,30 @@ Contenido de <code>backend/db_datos_prueba.sql</code>:
 USE db_demoiot;
 
 INSERT IGNORE INTO dispositivos (codigo_dis, nombre_dis, tipo_dis, unidad_dis, ubicacion_dis) VALUES
-('LUZ-001',  'Luz Sala Principal',        'LUZ',         NULL, 'Sala'),
-('LUZ-002',  'Luz Dormitorio',            'LUZ',         NULL, 'Dormitorio'),
-('TEMP-001', 'Sensor Temperatura Sala',   'TEMPERATURA', '°C', 'Sala'),
-('TEMP-002', 'Sensor Temperatura Bodega', 'TEMPERATURA', '°C', 'Bodega'),
-('EMG-001',  'Botón de Emergencia',       'EMERGENCIA',  NULL, 'Entrada');
+('LUZ-001','Luz Sala Principal','LUZ',NULL,'Sala'),
+('LUZ-002','Luz Dormitorio','LUZ',NULL,'Dormitorio'),
+('TEMP-001','Sensor Temperatura Sala','TEMPERATURA','°C','Sala'),
+('TEMP-002','Sensor Temperatura Bodega','TEMPERATURA','°C','Bodega'),
+('EMG-001','Botón de Emergencia','EMERGENCIA',NULL,'Entrada'),
+('HUM-001','Sensor Humedad Sala','HUMEDAD','%','Sala'),
+('HUM-002','Sensor Humedad Bodega','HUMEDAD','%','Bodega');
 
 INSERT IGNORE INTO estados (id_dispositivo, valor_est, conectado_est)
 SELECT id_dispositivo,
-       CASE tipo_dis WHEN 'LUZ' THEN 'APAGADA' WHEN 'TEMPERATURA' THEN '22' ELSE 'NORMAL' END,
+       CASE tipo_dis
+            WHEN 'LUZ' THEN 'APAGADA'
+            WHEN 'TEMPERATURA' THEN '22'
+            WHEN 'HUMEDAD' THEN '50'
+            ELSE 'NORMAL'
+       END,
        1
 FROM dispositivos;
+
+INSERT IGNORE INTO reglas (nombre_reg, tipo_condicion_reg, umbral_reg, accion_reg) VALUES
+('Temperatura alta','MAYOR_QUE',30,'ALERTA'),
+('Temperatura baja','MENOR_QUE',18,'ALERTA'),
+('Humedad alta','MAYOR_QUE',80,'ALERTA'),
+('Humedad baja','MENOR_QUE',20,'ALERTA');
 ```
 
 <br>
@@ -545,7 +577,6 @@ Vite muestra la dirección, normalmente <code>http://localhost:5173</code>.
   </tr>
 </table>
 <br>
-
 **Manejo de reconexión**
 <br>
 Socket.io incluye por defecto un sistema de reconexión automático, en el cual si se pierde la conexión con el servidor aumenta el tiempo de forma gradual con una leve variación para no saturar el servidor(500/1500 ms,1000/3000 ms,etc.), un ejemplo de esto sería encontrarse en el apartado del panel de control de las luces y justo se corta el wifi por unos segundos, entonces socket.io lo que hace en vez de dejar la página pegada, se da cuenta de que se perdió la conexión y empieza a tocar la puerta del servidor cada cierto tiempo y explicando anteriormente con variación de forma gradual el tiempo, hasta que vuelva el internet y se conecte solo de nuevo.
@@ -554,11 +585,60 @@ Socket.io incluye por defecto un sistema de reconexión automático, en el cual 
 “Lo único que no hace es reconectarse solo si se desconecta de forma intencional desde el código o cuando el servidor rechaza o cierra la conexión”
 <br>
 
+**Motor de Reglas**
+<br>
+El motor de reglas permite que el sistema no solo muestre y guarde lecturas, sino que también evalúe automáticamente si un valor supera o baja de un límite definido para disparar una acción (por ejemplo, una ALERTA).
+<br>
+<table>
+  <tr>
+    <th>Campo</th>
+    <th>Tipo</th>
+    <th>Descripción</th>
+  </tr>
+  <tr>
+    <td valign="top"><code>id_regla</code></td>
+    <td valign="top"><code>INT (PK, AI)</code></td>
+    <td valign="top">Identificador único de la regla.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>nombre_reg</code></td>
+    <td valign="top"><code>VARCHAR(50)</code></td>
+    <td valign="top">Nombre descriptivo de la regla.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>tipo_condicion_reg</code></td>
+    <td valign="top"><code>ENUM('MAYOR_QUE', 'MENOR_QUE')</code></td>
+    <td valign="top">Operador de comparación que se evalúa contra el umbral.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>umbral_reg</code></td>
+    <td valign="top"><code>DECIMAL(6,2)</code></td>
+    <td valign="top">Valor numérico límite que dispara la regla.</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>accion_reg</code></td>
+    <td valign="top"><code>VARCHAR(30)</code></td>
+    <td valign="top">Acción a ejecutar cuando se cumple la condición (por defecto <code>ALERTA</code>).</td>
+  </tr>
+  <tr>
+    <td valign="top"><code>activa_reg</code></td>
+    <td valign="top"><code>TINYINT(1)</code></td>
+    <td valign="top">Indica si la regla está habilitada (<code>1</code>) o deshabilitada (<code>0</code>).</td>
+  </tr>
+</table>
+<br>
+
+**Cómo funciona el flujo**
+<br>
+1.	Cada vez que entra una nueva lectura numérica (ya sea desde el simulador cada 5 segundos o desde un sensor real por POST /api/lecturas), el backend la guarda en estados y eventos.
+2.	Luego, el motor consulta las reglas activas (activa_reg = 1) y compara el valor recibido con umbral_reg según tipo_condicion_reg (MAYOR_QUE o MENOR_QUE).
+3.	Si la condición se cumple, se ejecuta la acción configurada en accion_reg (por defecto ALERTA).
+<br>
+
 **Conclusión**
 <br>
 Con lo visto hasta ahora, la base del proyecto queda definida: Socket.IO para la comunicación en tiempo real, Express y Node.js para el servidor, React con Vite para el panel de control, y Knex con MySQL para guardar los datos.<br>
 <br>
-La base de datos se diseñó a partir del ejemplo propuesto por el supervisor jefe, con tres tablas principales: dispositivos (catálogo con código, nombre, tipo, unidad y ubicación), estados (valor actual de cada dispositivo y si está conectado o desconectado) y eventos (historial de lecturas y acciones, con valor anterior y nuevo, origen y fecha). Para saber qué visitante realizó cada acción, la tabla de eventos incluye el campo id_sesion_eve, un texto que el backend genera como identificador aleatorio para cada visitante. Así no se necesita un sistema de login ni una tabla adicional de sesiones, lo que mantiene el diseño simple y adecuado para una demostración. Además, las relaciones usan ON DELETE CASCADE, de modo que al eliminar un dispositivo también se limpian sus estados y eventos asociados.<br>
-<br>
-Se utilizarán las siguientes bibliotecas para el entorno simulado; Chart.js, porque es sencilla, está muy documentada y alcanza para mostrar los datos en vivo, TanStack Table se puede sumar para la lista de dispositivos. También se han creado los endpoints y se ha definido para que se utiliza cada método/ruta (tanto para dispositivos como para estados, panel y lecturas), junto con la colección de Postman para probarlos. Asimismo, quedó implementado el funcionamiento en tiempo real con Socket.IO, el simulador de lecturas, el soporte para sensores reales mediante variables de entorno (.env y .env.example), el panel de control en React + Vite con tarjetas y control de luces, y la guía de instalación, ejecución y solución de problemas comunes para facilitar la puesta en marcha del proyecto.
+La base de datos se diseñó a partir del ejemplo propuesto por el supervisor jefe, con tres tablas principales —dispositivos (catálogo con código, nombre, tipo incluyendo LUZ, TEMPERATURA, EMERGENCIA y HUMEDAD, unidad y ubicación), estados (valor actual de cada dispositivo y si está conectado o desconectado) y eventos (historial de lecturas y acciones como CONTROL_LUZ, LECTURA_TEMP, EMERGENCIA y LECTURA_HUM, con valor anterior y nuevo, origen y fecha)— y se amplió con la tabla reglas para soportar un motor de reglas basado en umbrales (MAYOR_QUE / MENOR_QUE) y acciones (ALERTA). Para saber qué visitante realizó cada acción, la tabla de eventos incluye el campo id_sesion_eve, un texto que el backend genera como identificador aleatorio para cada visitante. Así no se necesita un sistema de login ni una tabla adicional de sesiones, lo que mantiene el diseño simple y adecuado para una demostración. Además, las relaciones usan ON DELETE CASCADE, de modo que al eliminar un dispositivo también se limpian sus estados y eventos asociados. <br>
+Se utilizarán las siguientes bibliotecas para el entorno simulado: Chart.js, porque es sencilla, está muy documentada y alcanza para mostrar los datos en vivo; TanStack Table se puede sumar para la lista de dispositivos. También se han creado los endpoints y se ha definido para qué se utiliza cada método/ruta (tanto para dispositivos como para estados, panel y lecturas), junto con la colección de Postman para probarlos. Asimismo, quedó implementado el funcionamiento en tiempo real con Socket.IO, el simulador de lecturas, el soporte para sensores reales mediante variables de entorno (.env y .env.example), el panel de control en React + Vite con tarjetas y control de luces, y la guía de instalación, ejecución y solución de problemas comunes para facilitar la puesta en marcha del proyecto. 
 <br>
